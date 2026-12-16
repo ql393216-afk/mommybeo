@@ -760,4 +760,35 @@ if not isAllowed then
     )
 
 elseif userKeyData and userKeyData.keyType == "VIP" then
-    show
+    showNotification(
+        "★ CẢM ƠN ĐÃ SỬ DỤNG\nMOMMY SCRIPT ❤️\nBạn đang sử dụng key Quyền lực nhất\n(Vô hạn thời gian)",
+        Color3.fromRGB(255, 195, 45)
+    )
+
+elseif userKeyData and userKeyData.keyType == "NORMAL" then
+    if isNormalExpired(userKeyData) then
+        showNotification(
+            "✕ NORMAL KEY ĐÃ HẾT HẠN!",
+            Color3.fromRGB(255, 55, 55)
+        )
+        menu.Visible = true
+    else
+        local remaining = getRemainingTime(userKeyData)
+        local hours = math.floor(remaining / 3600)
+        local minutes = math.floor((remaining % 3600) / 60)
+
+        showNotification(
+            "✓ MOMMY SCRIPT ❤️\nKey còn " ..
+            hours .. " giờ " .. minutes .. " phút",
+            Color3.fromRGB(50, 220, 100)
+        )
+    end
+
+else
+    menu.Visible = true
+end
+
+print("MOMMY SCRIPT LOADING")
+
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Mommybfnokey.lua"))()
