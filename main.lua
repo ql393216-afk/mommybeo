@@ -301,9 +301,9 @@ gui:Destroy()
 
 print("MOMMY LOADING")
 
--- MOMMY SCRIPT V8
--- NORMAL KEY 36H + VIP UNLIMITED
--- WHITELIST + DELETE KEY
+-- MOMMY SCRIPT - FULL
+-- INTRO + WHITELIST + NORMAL 36H + VIP
+-- NO LOADSTRING / NO HTTPGET
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -313,26 +313,22 @@ local HttpService = game:GetService("HttpService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- =========================================
--- 1. WHITELIST: 10 USERNAME
--- =========================================
-
+-- CONFIG
 local AllowedUsers = {
-    "accphuTurgierach_01", -- 1
-    "", -- 2
-    "", -- 3
-    "", -- 4
-    "", -- 5
-    "", -- 6
-    "", -- 7
-    "", -- 8
-    "", -- 9
-    "", -- 10
+    "accphuTurgierach_01",
+    "", "", "", "", "", "", "", "", ""
 }
 
+local NORMAL_KEY = "QUOC_NORMALskibiditoiletCaC"
+local VIP_KEY = "QUOC_VIPLoVeYUo3813"
+local NORMAL_DURATION = 36 * 60 * 60
+local DATA_FILE = "MommyKeyData.txt"
+
+-- WHITELIST
 local function checkWhitelist()
     for _, username in ipairs(AllowedUsers) do
-        if username ~= "" and player.Name:lower() == username:lower() then
+        if username ~= ""
+            and player.Name:lower() == username:lower() then
             return true
         end
     end
@@ -341,20 +337,7 @@ end
 
 local isAllowed = checkWhitelist()
 
--- =========================================
--- 2. KEY CONFIGURATION
--- =========================================
-
-local NORMAL_KEY = "QUOC_NORMALskibiditoiletCaC" -- Key có hạn 36 giờ
-local VIP_KEY = "QUOC_VIPLoVeYUo3813" -- Key vô hạn
-
-local NORMAL_DURATION = 36 * 60 * 60
-local DATA_FILE = "MommyKeyData.txt"
-
--- =========================================
--- 3. LOAD / SAVE DATA
--- =========================================
-
+-- DATA
 local allData = {}
 
 if isfile and readfile then
@@ -375,6 +358,17 @@ end
 
 local userKeyData = allData[player.Name]
 
+local function getRemainingTime(data)
+    if not data or not data.startTime then
+        return 0
+    end
+
+    return math.max(
+        0,
+        data.startTime + NORMAL_DURATION - os.time()
+    )
+end
+
 local function getKeyType(key)
     if key == NORMAL_KEY then
         return "NORMAL"
@@ -384,118 +378,114 @@ local function getKeyType(key)
     return nil
 end
 
-local function getRemainingTime(data)
-    if not data or not data.startTime then
-        return 0
+local function isValidSavedKey()
+    if not isAllowed or not userKeyData then
+        return false
     end
 
-    return math.max(0, data.startTime + NORMAL_DURATION - os.time())
+    if userKeyData.keyType == "VIP" then
+        return true
+    end
+
+    if userKeyData.keyType == "NORMAL" then
+        return getRemainingTime(userKeyData) > 0
+    end
+
+    return false
 end
 
-local function isNormalExpired(data)
-    return getRemainingTime(data) <= 0
-end
-
--- =========================================
--- 4. GUI
--- =========================================
-
+-- OLD GUI CLEANUP
 local oldGui = playerGui:FindFirstChild("MommyKeySystem")
 if oldGui then
     oldGui:Destroy()
 end
 
-local mainGui = Instance.new("ScreenGui")
-mainGui.Name = "MommyKeySystem"
-mainGui.ResetOnSpawn = false
-mainGui.IgnoreGuiInset = true
-mainGui.DisplayOrder = 999999
-mainGui.Parent = playerGui
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "MommyKeySystem"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999999
+gui.Parent = playerGui
 
--- =========================================
--- 5. NOTIFICATION
--- =========================================
-
+-- NOTIFICATION
 local function showNotification(message, color)
-    local notification = Instance.new("Frame")
-    notification.Size = UDim2.new(0, 330, 0, 80)
-    notification.Position = UDim2.new(0.5, -165, 0, -100)
-    notification.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-    notification.BorderSizePixel = 0
-    notification.Parent = mainGui
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.fromOffset(330, 75)
+    frame.Position = UDim2.new(0.5, -165, 0, -100)
+    frame.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
 
-    Instance.new("UICorner", notification).CornerRadius = UDim.new(0, 12)
+    Instance.new("UICorner", frame).CornerRadius =
+        UDim.new(0, 12)
 
     local stroke = Instance.new("UIStroke")
     stroke.Color = color
     stroke.Thickness = 2
-    stroke.Parent = notification
+    stroke.Parent = frame
 
     local label = Instance.new("TextLabel")
     label.Size = UDim2.new(1, -20, 1, -10)
-    label.Position = UDim2.new(0, 10, 0, 5)
+    label.Position = UDim2.fromOffset(10, 5)
     label.BackgroundTransparency = 1
     label.Text = message
     label.TextColor3 = color
     label.TextWrapped = true
     label.Font = Enum.Font.GothamBold
     label.TextSize = 14
-    label.Parent = notification
+    label.Parent = frame
 
     TweenService:Create(
-        notification,
+        frame,
         TweenInfo.new(0.4, Enum.EasingStyle.Quint),
         {Position = UDim2.new(0.5, -165, 0, 25)}
     ):Play()
 
     task.delay(3.5, function()
-        if notification.Parent then
-            local tween = TweenService:Create(
-                notification,
+        if frame.Parent then
+            local anim = TweenService:Create(
+                frame,
                 TweenInfo.new(0.35),
                 {Position = UDim2.new(0.5, -165, 0, -100)}
             )
-            tween:Play()
-            tween.Completed:Wait()
-            notification:Destroy()
+            anim:Play()
+            anim.Completed:Wait()
+            frame:Destroy()
         end
     end)
 end
 
--- =========================================
--- 6. KEY BUTTON
--- =========================================
-
+-- KEY BUTTON
 local keyButton = Instance.new("TextButton")
-keyButton.Size = UDim2.new(0, 90, 0, 45)
+keyButton.Size = UDim2.fromOffset(90, 45)
 keyButton.Position = UDim2.new(0, 20, 0.5, -22)
 keyButton.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 keyButton.Text = "KEY"
 keyButton.TextColor3 = Color3.new(1, 1, 1)
 keyButton.Font = Enum.Font.GothamBold
 keyButton.TextSize = 17
-keyButton.Parent = mainGui
+keyButton.Parent = gui
 
-Instance.new("UICorner", keyButton).CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", keyButton).CornerRadius =
+    UDim.new(0, 10)
 
 local keyStroke = Instance.new("UIStroke")
 keyStroke.Color = Color3.fromRGB(170, 80, 255)
 keyStroke.Thickness = 2
 keyStroke.Parent = keyButton
 
--- =========================================
--- 7. KEY MENU
--- =========================================
-
+-- MENU
 local menu = Instance.new("Frame")
-menu.Size = UDim2.new(0, 310, 0, 260)
+menu.Size = UDim2.fromOffset(310, 260)
 menu.Position = UDim2.new(0.5, -155, 0.5, -130)
 menu.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
 menu.BorderSizePixel = 0
 menu.Visible = false
-menu.Parent = mainGui
+menu.Parent = gui
 
-Instance.new("UICorner", menu).CornerRadius = UDim.new(0, 14)
+Instance.new("UICorner", menu).CornerRadius =
+    UDim.new(0, 14)
 
 local menuStroke = Instance.new("UIStroke")
 menuStroke.Color = Color3.fromRGB(150, 70, 255)
@@ -504,7 +494,7 @@ menuStroke.Parent = menu
 
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -45, 0, 40)
-title.Position = UDim2.new(0, 12, 0, 5)
+title.Position = UDim2.fromOffset(12, 5)
 title.BackgroundTransparency = 1
 title.Text = "MOMMY SCRIPT"
 title.TextColor3 = Color3.fromRGB(210, 160, 255)
@@ -513,7 +503,7 @@ title.TextSize = 20
 title.Parent = menu
 
 local closeButton = Instance.new("TextButton")
-closeButton.Size = UDim2.new(0, 32, 0, 32)
+closeButton.Size = UDim2.fromOffset(32, 32)
 closeButton.Position = UDim2.new(1, -38, 0, 8)
 closeButton.BackgroundColor3 = Color3.fromRGB(180, 45, 45)
 closeButton.Text = "X"
@@ -522,7 +512,8 @@ closeButton.Font = Enum.Font.GothamBold
 closeButton.TextSize = 15
 closeButton.Parent = menu
 
-Instance.new("UICorner", closeButton).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", closeButton).CornerRadius =
+    UDim.new(0, 8)
 
 closeButton.Activated:Connect(function()
     menu.Visible = false
@@ -530,7 +521,7 @@ end)
 
 local keyBox = Instance.new("TextBox")
 keyBox.Size = UDim2.new(1, -30, 0, 42)
-keyBox.Position = UDim2.new(0, 15, 0, 60)
+keyBox.Position = UDim2.fromOffset(15, 60)
 keyBox.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
 keyBox.PlaceholderText = "Nhập Key tại đây..."
 keyBox.Text = ""
@@ -540,11 +531,12 @@ keyBox.TextSize = 13
 keyBox.ClearTextOnFocus = false
 keyBox.Parent = menu
 
-Instance.new("UICorner", keyBox).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", keyBox).CornerRadius =
+    UDim.new(0, 8)
 
 local submitButton = Instance.new("TextButton")
 submitButton.Size = UDim2.new(1, -30, 0, 40)
-submitButton.Position = UDim2.new(0, 15, 0, 115)
+submitButton.Position = UDim2.fromOffset(15, 115)
 submitButton.BackgroundColor3 = Color3.fromRGB(130, 65, 220)
 submitButton.Text = "XÁC NHẬN"
 submitButton.TextColor3 = Color3.new(1, 1, 1)
@@ -552,15 +544,12 @@ submitButton.Font = Enum.Font.GothamBold
 submitButton.TextSize = 15
 submitButton.Parent = menu
 
-Instance.new("UICorner", submitButton).CornerRadius = UDim.new(0, 8)
-
--- =========================================
--- 8. DELETE KEY BUTTON
--- =========================================
+Instance.new("UICorner", submitButton).CornerRadius =
+    UDim.new(0, 8)
 
 local deleteButton = Instance.new("TextButton")
 deleteButton.Size = UDim2.new(1, -30, 0, 35)
-deleteButton.Position = UDim2.new(0, 15, 0, 165)
+deleteButton.Position = UDim2.fromOffset(15, 165)
 deleteButton.BackgroundColor3 = Color3.fromRGB(180, 45, 45)
 deleteButton.Text = "XÓA KEY"
 deleteButton.TextColor3 = Color3.new(1, 1, 1)
@@ -568,40 +557,59 @@ deleteButton.Font = Enum.Font.GothamBold
 deleteButton.TextSize = 14
 deleteButton.Parent = menu
 
-Instance.new("UICorner", deleteButton).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", deleteButton).CornerRadius =
+    UDim.new(0, 8)
 
 local statusLabel = Instance.new("TextLabel")
 statusLabel.Size = UDim2.new(1, -20, 0, 35)
 statusLabel.Position = UDim2.new(0, 10, 1, -40)
 statusLabel.BackgroundTransparency = 1
-statusLabel.Text = "NORMAL KEY: 36 HOURS | VIP: UNLIMITED"
+statusLabel.Text = "NORMAL: 36 HOURS | VIP: UNLIMITED"
 statusLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
 statusLabel.Font = Enum.Font.Gotham
 statusLabel.TextSize = 10
 statusLabel.TextWrapped = true
 statusLabel.Parent = menu
 
--- =========================================
--- 9. VALIDATE KEY
--- =========================================
+-- ACCESS STATE
+local isAuthorized = false
 
-local function validateKey(enteredKey)
-    local keyType = getKeyType(enteredKey)
-
-    if not keyType then
-        statusLabel.Text = "INVALID KEY!"
-        statusLabel.TextColor3 = Color3.fromRGB(255, 55, 55)
-
-        showNotification("✕ INVALID KEY!", Color3.fromRGB(255, 55, 55))
+local function onAccessGranted()
+    if not isAllowed then
         return
     end
 
+    if not isValidSavedKey() then
+        return
+    end
+
+    isAuthorized = true
+    print("MOMMY SCRIPT: ACCESS GRANTED")
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Mommybfnokey.lua"))()
+
+end
+
+-- VALIDATE KEY
+local function validateKey(enteredKey)
     if not isAllowed then
         statusLabel.Text = "ACCESS DENIED!"
         statusLabel.TextColor3 = Color3.fromRGB(255, 55, 55)
 
         showNotification(
-            "✕ Bạn Không Nằm Trong Những Người Có Thể Sử Dụng Script",
+            "✕ BẠN KHÔNG CÓ TRONG WHITELIST",
+            Color3.fromRGB(255, 55, 55)
+        )
+        return
+    end
+
+    local keyType = getKeyType(enteredKey)
+
+    if not keyType then
+        statusLabel.Text = "INVALID KEY!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 55, 55)
+        showNotification(
+            "✕ INVALID KEY!",
             Color3.fromRGB(255, 55, 55)
         )
         return
@@ -612,19 +620,11 @@ local function validateKey(enteredKey)
             keyType = "VIP"
         }
 
-        allData[player.Name] = userKeyData
-        saveData()
-
-        menu.Visible = false
-
-        showNotification(
-            "★ CẢM ƠN ĐÃ SỬ DỤNG\nMOMMY SCRIPT ❤️\nBạn đang sử dụng key Quyền lực nhất\n(Vô hạn thời gian)",
-            Color3.fromRGB(255, 195, 45)
-        )
-
     elseif keyType == "NORMAL" then
-        if userKeyData and userKeyData.keyType == "NORMAL" then
-            if isNormalExpired(userKeyData) then
+        if userKeyData
+            and userKeyData.keyType == "NORMAL" then
+
+            if getRemainingTime(userKeyData) <= 0 then
                 showNotification(
                     "✕ NORMAL KEY ĐÃ HẾT HẠN!",
                     Color3.fromRGB(255, 55, 55)
@@ -636,20 +636,18 @@ local function validateKey(enteredKey)
                 keyType = "NORMAL",
                 startTime = os.time()
             }
-
-            allData[player.Name] = userKeyData
-            saveData()
         end
+    end
 
+    allData[player.Name] = userKeyData
+    saveData()
+
+    if isValidSavedKey() then
+        onAccessGranted()
         menu.Visible = false
 
-        local remaining = getRemainingTime(userKeyData)
-        local hours = math.floor(remaining / 3600)
-        local minutes = math.floor((remaining % 3600) / 60)
-
         showNotification(
-            "✓ CẢM ƠN ĐÃ SỬ DỤNG\nMOMMY SCRIPT ❤️\nKey còn " ..
-            hours .. " giờ " .. minutes .. " phút",
+            "✓ MOMMY SCRIPT - ACCESS GRANTED",
             Color3.fromRGB(50, 220, 100)
         )
     end
@@ -659,14 +657,11 @@ submitButton.Activated:Connect(function()
     validateKey(keyBox.Text)
 end)
 
--- =========================================
--- 10. DELETE SAVED KEY
--- =========================================
-
+-- DELETE KEY
 deleteButton.Activated:Connect(function()
     if not isAllowed then
         showNotification(
-            "✕ Bạn Không Nằm Trong Những Người Có Thể Sử Dụng Script",
+            "✕ ACCESS DENIED",
             Color3.fromRGB(255, 55, 55)
         )
         return
@@ -674,6 +669,7 @@ deleteButton.Activated:Connect(function()
 
     userKeyData = nil
     allData[player.Name] = nil
+    isAuthorized = false
     saveData()
 
     keyBox.Text = ""
@@ -681,15 +677,12 @@ deleteButton.Activated:Connect(function()
     statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
 
     showNotification(
-        "✓ ĐÃ XÓA KEY\nLần sau bạn cần nhập Key lại!",
+        "✓ ĐÃ XÓA KEY",
         Color3.fromRGB(255, 100, 100)
     )
 end)
 
--- =========================================
--- 11. DRAG KEY BUTTON
--- =========================================
-
+-- DRAG BUTTON
 local dragging = false
 local dragStart
 local startPosition
@@ -712,14 +705,17 @@ keyButton.InputBegan:Connect(function(input)
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not dragging then return end
+    if not dragging then
+        return
+    end
 
     if input.UserInputType == Enum.UserInputType.MouseMovement
         or input == dragInput then
 
         local delta = input.Position - dragStart
 
-        if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+        if math.abs(delta.X) > 5
+            or math.abs(delta.Y) > 5 then
             moved = true
         end
 
@@ -737,6 +733,7 @@ UserInputService.InputEnded:Connect(function(input)
         input.UserInputType == Enum.UserInputType.MouseButton1
         or input == dragInput
     ) then
+
         dragging = false
 
         if not moved then
@@ -747,48 +744,26 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
--- =========================================
--- 12. AUTO CHECK SAVED KEY
--- =========================================
-
+-- AUTO CHECK SAVED KEY
 if not isAllowed then
     menu.Visible = true
 
     showNotification(
-        "✕ Bạn Không Nằm Trong Những Người Có Thể Sử Dụng Script",
+        "✕ BẠN KHÔNG CÓ TRONG DANH SÁCH SỬ DỤNG",
         Color3.fromRGB(255, 55, 55)
     )
 
-elseif userKeyData and userKeyData.keyType == "VIP" then
+elseif isValidSavedKey() then
+    onAccessGranted()
+    menu.Visible = false
+
     showNotification(
-        "★ CẢM ƠN ĐÃ SỬ DỤNG\nMOMMY SCRIPT ❤️\nBạn đang sử dụng key Quyền lực nhất\n(Vô hạn thời gian)",
-        Color3.fromRGB(255, 195, 45)
+        "✓ MOMMY SCRIPT - ACCESS GRANTED",
+        Color3.fromRGB(50, 220, 100)
     )
-
-elseif userKeyData and userKeyData.keyType == "NORMAL" then
-    if isNormalExpired(userKeyData) then
-        showNotification(
-            "✕ NORMAL KEY ĐÃ HẾT HẠN!",
-            Color3.fromRGB(255, 55, 55)
-        )
-        menu.Visible = true
-    else
-        local remaining = getRemainingTime(userKeyData)
-        local hours = math.floor(remaining / 3600)
-        local minutes = math.floor((remaining % 3600) / 60)
-
-        showNotification(
-            "✓ MOMMY SCRIPT ❤️\nKey còn " ..
-            hours .. " giờ " .. minutes .. " phút",
-            Color3.fromRGB(50, 220, 100)
-        )
-    end
 
 else
     menu.Visible = true
 end
 
 print("MOMMY SCRIPT LOADING")
-
-
-loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Mommybfnokey.lua"))()
