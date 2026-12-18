@@ -300,6 +300,122 @@ task.wait(0.6)
 gui:Destroy()
 
 print("MOMMY LOADING")
+-- REALKID SCRIPT MAINTENANCE GUI
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MaintenanceGUI"
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999999
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- MAIN FRAME
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 330, 0, 190)
+main.Position = UDim2.new(0.5, -165, 0.5, -95)
+main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 14)
+corner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 170, 255)
+stroke.Thickness = 1.5
+stroke.Parent = main
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 40)
+title.Position = UDim2.new(0, 15, 0, 12)
+title.BackgroundTransparency = 1
+title.Text = "SCRIPT MAINTENANCE"
+title.TextColor3 = Color3.fromRGB(0, 170, 255)
+title.TextSize = 20
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+-- CLOSE BUTTON
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -40, 0, 10)
+close.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255, 70, 70)
+close.TextSize = 17
+close.Font = Enum.Font.GothamBold
+close.Parent = main
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = close
+
+-- LINE
+local line = Instance.new("Frame")
+line.Size = UDim2.new(1, -30, 0, 1)
+line.Position = UDim2.new(0, 15, 0, 55)
+line.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+line.BorderSizePixel = 0
+line.Parent = main
+
+-- STATUS
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -30, 0, 35)
+status.Position = UDim2.new(0, 15, 0, 68)
+status.BackgroundTransparency = 1
+status.Text = "⚠ SCRIPT ĐANG BẢO TRÌ"
+status.TextColor3 = Color3.fromRGB(255, 190, 50)
+status.TextSize = 16
+status.Font = Enum.Font.GothamBold
+status.Parent = main
+
+-- DESCRIPTION
+local desc = Instance.new("TextLabel")
+desc.Size = UDim2.new(1, -30, 0, 50)
+desc.Position = UDim2.new(0, 15, 0, 108)
+desc.BackgroundTransparency = 1
+desc.Text = "Hệ thống đang được nâng cấp.\nVui lòng quay lại sau!"
+desc.TextColor3 = Color3.fromRGB(190, 190, 200)
+desc.TextSize = 14
+desc.Font = Enum.Font.Gotham
+desc.TextWrapped = true
+desc.Parent = main
+
+-- CLOSE ANIMATION
+close.MouseButton1Click:Connect(function()
+    local tween = TweenService:Create(
+        main,
+        TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+        {
+            Size = UDim2.new(0, 0, 0, 0),
+            BackgroundTransparency = 1
+        }
+    )
+
+    tween:Play()
+    tween.Completed:Wait()
+    gui:Destroy()
+end)
+
+-- INTRO ANIMATION
+main.Size = UDim2.new(0, 0, 0, 0)
+
+TweenService:Create(
+    main,
+    TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+    {
+        Size = UDim2.new(0, 330, 0, 190)
+    }
+):Play()
 
 -- MOMMY SCRIPT - FULL
 -- INTRO + WHITELIST + NORMAL 36H + VIP
@@ -587,7 +703,7 @@ local function onAccessGranted()
     isAuthorized = true
     print("MOMMY SCRIPT: ACCESS GRANTED")
 
-loadstring(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Mommybfnokey.lua"))()
+(game:HttpGet("https://raw.githubusercontent.com/gojosatoru751/scriptdz/refs/heads/main/Mommybfnokey.lua"))()
 
 end
 
