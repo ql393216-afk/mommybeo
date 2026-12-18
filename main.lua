@@ -316,7 +316,8 @@ local playerGui = player:WaitForChild("PlayerGui")
 -- CONFIG
 local AllowedUsers = {
     "accphuTurgierach_01",
-    "", "", "", "", "", "", "", "", ""
+    "RileyJames596",
+    "", "", "", "", "", "", "", ""
 }
 
 local NORMAL_KEY = "QUOC_NORMALskibiditoiletCaC"
@@ -597,7 +598,7 @@ local function validateKey(enteredKey)
         statusLabel.TextColor3 = Color3.fromRGB(255, 55, 55)
 
         showNotification(
-            "✕ BẠN KHÔNG CÓ TRONG WHITELIST",
+            "✕ BẠN KHÔNG CÓ TRONG DANH SÁCH SỬ DỤNG",
             Color3.fromRGB(255, 55, 55)
         )
         return
